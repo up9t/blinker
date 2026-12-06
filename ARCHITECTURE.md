@@ -50,6 +50,11 @@ camera timers use them before the frontend mounts, edited on the Camera page thr
 timer reset, the detector reads the thresholds on every frame, so a change applies without a
 restart. General app settings (editor path, ...) are a separate concern, not these.
 
+`BlinkReminderEnabled` in the same row turns only the reminder overlay off, for a user who wants
+screen time without being nagged: blinks are still counted and screen time still runs. The
+camera service reads the flag when it arms a timer, when the timer fires, and on every presence
+heartbeat, so toggling it applies within a second.
+
 
 ## Break Strategy
 
@@ -90,6 +95,13 @@ The Breakpoints page (`BreakpointPanel`) hydrates from `List()` on mount and wri
 add, update, enable/disable and delete immediately. The break overlay (`BreakOverlay`) only
 reads `ActiveBreak()`, listens for `break:start` and calls `Postpone()`, so no break state
 lives in the frontend.
+
+A finished break plays the `audio` asset its breakpoint picked: the service only passes the
+file name on the finish event (empty when none was picked) and `AudioService`
+(`audio_service.go`) plays it from the embedded assets with beep, picking the decoder from the
+extension (ogg, mp3, flac, wav) and falling back to `solemn.ogg` when the asset is gone,
+broken or in an unsupported format. A postponed break ends silently. A machine without a
+sound device only loses the sound, never the break.
 
 ## Statistics
 

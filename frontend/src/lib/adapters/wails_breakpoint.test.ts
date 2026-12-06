@@ -27,8 +27,8 @@ const point: IBreakpoint = {
   intervalUnit: DurationUnit.MINUTE,
   duration: 20,
   durationUnit: DurationUnit.SECOND,
-  audio: "solemn",
-  layout: "default",
+  audio: "solemn.ogg",
+  layout: "default.html",
   enabled: true,
 };
 

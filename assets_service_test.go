@@ -22,8 +22,8 @@ func TestAssetsServiceList(t *testing.T) {
 	}
 
 	expectedAudio := []Asset{
-		{Name: "one", Type: AssetTypeAudio},
-		{Name: "two", Type: AssetTypeAudio},
+		{DisplayName: "one", FileName: "one.ogg", Type: AssetTypeAudio},
+		{DisplayName: "two", FileName: "two.mp3", Type: AssetTypeAudio},
 	}
 
 	if len(audio) != len(expectedAudio) {
@@ -42,7 +42,7 @@ func TestAssetsServiceList(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(layouts) != 1 || layouts[0] != (Asset{Name: "default", Type: AssetTypeLayout}) {
+	if len(layouts) != 1 || layouts[0] != (Asset{DisplayName: "default", FileName: "default.html", Type: AssetTypeLayout}) {
 		t.Fatalf("expected the default layout, got %+v", layouts)
 	}
 }
@@ -63,7 +63,7 @@ func TestBuiltinAssets(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !containsAsset(audio, Asset{Name: "solemn", Type: AssetTypeAudio}) {
+	if !containsAsset(audio, Asset{DisplayName: "solemn", FileName: "solemn.ogg", Type: AssetTypeAudio}) {
 		t.Fatalf("expected the solemn audio, got %+v", audio)
 	}
 
@@ -73,7 +73,7 @@ func TestBuiltinAssets(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !containsAsset(layouts, Asset{Name: "default", Type: AssetTypeLayout}) {
+	if !containsAsset(layouts, Asset{DisplayName: "default", FileName: "default.html", Type: AssetTypeLayout}) {
 		t.Fatalf("expected the default layout, got %+v", layouts)
 	}
 }

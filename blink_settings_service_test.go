@@ -175,14 +175,44 @@ func TestBlinkSettingsServiceSaveKeepsStateOnFailure(t *testing.T) {
 	}
 }
 
+func TestBlinkSettingsServiceSaveDisablesTheReminder(t *testing.T) {
+	ctx := context.Background()
+	repo := &fakeBlinkSettingsRepository{}
+	svc := NewBlinkSettingsService(repo)
+
+	if !svc.blinkReminderEnabled() {
+		t.Fatal("expected the reminder to be enabled by default")
+	}
+
+	next := BlinkSettings{
+		EyeCloseThreshold:    0.7,
+		EyeOpenThreshold:     0.3,
+		BlinkTimeoutMs:       2500,
+		BlinkReminderEnabled: false,
+	}
+
+	if _, err := svc.Save(ctx, next); err != nil {
+		t.Fatal(err)
+	}
+
+	if svc.blinkReminderEnabled() {
+		t.Fatal("the saved setting did not reach the camera")
+	}
+
+	if repo.settings != next {
+		t.Fatalf("expected the setting to be persisted, got %+v", repo.settings)
+	}
+}
+
 func TestBlinkSettingsServiceReset(t *testing.T) {
 	repo := &fakeBlinkSettingsRepository{}
 	svc := NewBlinkSettingsService(repo)
 
 	_, err := svc.Save(context.Background(), BlinkSettings{
-		EyeCloseThreshold: 0.7,
-		EyeOpenThreshold:  0.3,
-		BlinkTimeoutMs:    2500,
+		EyeCloseThreshold:    0.7,
+		EyeOpenThreshold:     0.3,
+		BlinkTimeoutMs:       2500,
+		BlinkReminderEnabled: false,
 	})
 
 	if err != nil {

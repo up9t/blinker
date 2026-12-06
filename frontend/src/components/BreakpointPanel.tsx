@@ -41,8 +41,8 @@ export function BreakpointPanel() {
     setAssets([...(await assetsService.listAudio()), ...(await assetsService.listLayouts())]);
   }
 
-  const assetNames = (type: IAsset["type"]) =>
-    assets.filter((asset) => asset.type === type).map((asset) => asset.name);
+  const assetOptions = (type: IAsset["type"]) =>
+    assets.filter((asset) => asset.type === type);
 
   async function run(action: () => Promise<unknown>) {
     setError("");
@@ -165,9 +165,9 @@ export function BreakpointPanel() {
           <label htmlFor={audioId}>Finish Sound </label>
           <select id={audioId} value={draft.audio} onChange={onAssetChange("audio")}>
             <option value="">None</option>
-            {assetNames(AssetType.AUDIO).map((name) => (
-              <option key={name} value={name}>
-                {name}
+            {assetOptions(AssetType.AUDIO).map((asset) => (
+              <option key={asset.fileName} value={asset.fileName}>
+                {asset.displayName}
               </option>
             ))}
           </select>
@@ -176,9 +176,9 @@ export function BreakpointPanel() {
           <label htmlFor={layoutId}>Layout </label>
           <select id={layoutId} value={draft.layout} onChange={onAssetChange("layout")}>
             <option value="">None</option>
-            {assetNames(AssetType.LAYOUT).map((name) => (
-              <option key={name} value={name}>
-                {name}
+            {assetOptions(AssetType.LAYOUT).map((asset) => (
+              <option key={asset.fileName} value={asset.fileName}>
+                {asset.displayName}
               </option>
             ))}
           </select>

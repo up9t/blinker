@@ -24,6 +24,8 @@ const (
 type BreakpointEvent struct {
 	typ  BreakpointEventType
 	data BreakInfo
+	// the sound the finished break wants, only set by BreakpointEventFinishBreak
+	audio string
 }
 
 type DurationUnitType = string
@@ -54,7 +56,7 @@ type Breakpoint struct {
 	IntervalUnit DurationUnitType `json:"intervalUnit"`
 	Duration     int              `json:"duration"`
 	DurationUnit DurationUnitType `json:"durationUnit"`
-	// asset names from the assets manager, empty means the user picked none
+	// asset file names from the assets manager, empty means the user picked none
 	Audio   string `json:"audio"`
 	Layout  string `json:"layout"`
 	Enabled bool   `json:"enabled"`

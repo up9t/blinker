@@ -40,16 +40,18 @@ type CameraService struct {
 	presenceTTL time.Duration
 	reminder    time.Duration
 	timeout     func() time.Duration
-	flush       time.Duration
+	// off means no blink reminder overlay, blinks are still counted
+	reminderOn func() bool
+	flush      time.Duration
 
 	done     chan struct{}
 	stopOnce sync.Once
 	wg       sync.WaitGroup
 }
 
-// timeout is read on every blink timer reset, so a changed setting applies without
-// restarting the camera
-func NewCameraService(repo CameraRepository, timeout func() time.Duration) *CameraService {
+// timeout and reminderOn are read on every blink timer reset, so changed settings apply
+// without restarting the camera
+func NewCameraService(repo CameraRepository, timeout func() time.Duration, reminderOn func() bool) *CameraService {
 	return &CameraService{
 		repo:        repo,
 		eventCh:     make(chan CameraEvent, cameraEventBufferSize),
@@ -59,6 +61,7 @@ func NewCameraService(repo CameraRepository, timeout func() time.Duration) *Came
 		presenceTTL: cameraPresenceTTL,
 		reminder:    cameraReminderInterval,
 		timeout:     timeout,
+		reminderOn:  reminderOn,
 		flush:       cameraFlushInterval,
 		done:        make(chan struct{}),
 	}
@@ -312,6 +315,12 @@ func (svc *CameraService) FaceDetected() {
 	svc.lastSeen = time.Now()
 
 	if svc.present {
+		// the heartbeat picks up a toggled reminder setting within a second, instead of
+		// waiting for the next blink to rearm the timer
+		if !svc.reminderOn() || svc.blinkTimer == nil {
+			svc.resetBlinkTimer()
+		}
+
 		return
 	}
 
@@ -359,14 +368,22 @@ func (svc *CameraService) Blink() {
 func (svc *CameraService) resetBlinkTimer() {
 	if svc.blinkTimer != nil {
 		svc.blinkTimer.Stop()
+		svc.blinkTimer = nil
+	}
+
+	// the reminder is off, so nothing to arm; an armed timer was just stopped
+	if !svc.reminderOn() {
+		return
 	}
 
 	svc.blinkTimer = time.AfterFunc(svc.timeout(), func() {
 		svc.mu.Lock()
 		fresh := svc.fresh()
+		// the setting may have been turned off after this timer was armed
+		armed := svc.reminderOn()
 		svc.mu.Unlock()
 
-		if fresh {
+		if fresh && armed {
 			svc.emit(CameraEvent{typ: CameraEventBlinkReminder})
 		}
 	})

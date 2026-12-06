@@ -10,6 +10,7 @@
   - [x] Show Today's Screen Time on CameraWidget.tsx.
   - [x] Show Today's Blink Count on CameraWidget.tsx. (reads today's stored total on mount, so it survives navigation)
   - [x] Each hour of screen time, send a reminder/notification. (hour of today's total, survives restarts by seeding from the stored day total)
+  - [x] Add checkbox to disable/enable blink screen callback, if disabled other blinking related settings would also be disabled. Use case is if the user only wants to track the amount of screen time.
   <!-- detection keeps running while "hidden": the window is moved off screen (x11) or shrunk to 1x1 frameless (wayland), since a hidden/minimised window stops rAF -->
 
 - [x] Breakpoint
@@ -26,9 +27,9 @@
   - [x] Postponed break can't be postponed twice, if the postponed break duration is finished, postpone feature back to be available, enforce the rule on the backend and hide the postpone button on the frontend if it's a postponed break.
   - [x] Add "message" field in the breakpoint struct, add input field on the frontend.
   - [x] Add 2 selection dropdowns to choose what audio/sound and layout to use based on what available in the assets manager.
-  - [ ] (later need library) Play a sound when break ends, based on the selected audio (backend).
-  - [ ] (later needs assets manager) Load the selectect ui layout when the break start.
-  - [ ] (later needs overlay editor) Customize break UI, through Overlay Editor (see below)
+  - [x] Play a sound when break ends, based on the selected audio from the frontend. Play from the backend using gopxl/beep/v2, create audio service to play the audio. If none is selected don't play any audio, if audio is not valid, fallback to the default (solemn.ogg).
+  - [ ] Currently in the layout selector, there is option for "None", it shouldn't be there as it will show the default.html from the map iteration.
+  - [ ] (later needs assets manager) Load the selectect ui layout when the break start. Should target a specific file (index.html).
 
 - [ ] Overlay/Break Editor (need Asset Manager)
   - [ ] Show/preview using the base layout + the customized user content as the child component

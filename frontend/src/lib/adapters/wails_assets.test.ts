@@ -12,8 +12,12 @@ vi.mock("../../../bindings/github.com/up9t/blinker/index.js", () => ({
 import { WailsAssetsService } from "./wails_assets.ts";
 import { AssetType, type IAsset } from "../ports/assets.ts";
 
-const audio: IAsset[] = [{ name: "solemn", type: AssetType.AUDIO }];
-const layouts: IAsset[] = [{ name: "default", type: AssetType.LAYOUT }];
+const audio: IAsset[] = [
+  { displayName: "solemn", fileName: "solemn.ogg", type: AssetType.AUDIO },
+];
+const layouts: IAsset[] = [
+  { displayName: "default", fileName: "default.html", type: AssetType.LAYOUT },
+];
 
 const service = new WailsAssetsService();
 

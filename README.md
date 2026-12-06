@@ -46,7 +46,7 @@ Visit https://wails.io/quick-start/installation/ for further information.
 **Debian**:
 
 ```bash
-sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev libasound2-dev
 ```
 
 **Fedora**:
@@ -54,7 +54,7 @@ sudo apt install build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
 Also install pipewire-gstreamer.
 
 ```bash
-sudo dnf install gcc pkg-config gtk4-devel webkitgtk6.0-devel pipewire-gstreamer
+sudo dnf install gcc pkg-config gtk4-devel webkitgtk6.0-devel pipewire-gstreamer alsa-lib-devel
 ```
 
 - [Install Go](https://go.dev/doc/install)

@@ -76,3 +76,11 @@ func (svc *BlinkSettingsService) blinkTimeout() time.Duration {
 
 	return svc.current.timeout()
 }
+
+// read by the camera service when it arms or fires the blink timer
+func (svc *BlinkSettingsService) blinkReminderEnabled() bool {
+	svc.mu.Lock()
+	defer svc.mu.Unlock()
+
+	return svc.current.BlinkReminderEnabled
+}

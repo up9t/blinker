@@ -254,7 +254,7 @@ func (svc *BreakpointService) finishBreak() {
 		return
 	}
 
-	finished, ok := svc.endActiveBreakLocked()
+	finished, ok := svc.endActiveBreakLocked(true)
 
 	if !ok {
 		return
@@ -266,7 +266,8 @@ func (svc *BreakpointService) finishBreak() {
 }
 
 // caller must hold svc.mu
-func (svc *BreakpointService) endActiveBreakLocked() (Breakpoint, bool) {
+// completed is false when the user cut the break short, so no sound plays for it
+func (svc *BreakpointService) endActiveBreakLocked(completed bool) (Breakpoint, bool) {
 	if svc.active == nil {
 		return Breakpoint{}, false
 	}
@@ -280,10 +281,16 @@ func (svc *BreakpointService) endActiveBreakLocked() (Breakpoint, bool) {
 	svc.active = nil
 	svc.activePostponed = false
 
-	svc.emitLocked(BreakpointEvent{
+	ev := BreakpointEvent{
 		typ:  BreakpointEventFinishBreak,
 		data: BreakInfo{Name: finished.Name},
-	})
+	}
+
+	if completed {
+		ev.audio = finished.Audio
+	}
+
+	svc.emitLocked(ev)
 
 	return finished, true
 }
@@ -383,7 +390,7 @@ func (svc *BreakpointService) Postpone(delayMs int) error {
 		return errBreakpointPostponed
 	}
 
-	finished, ok := svc.endActiveBreakLocked()
+	finished, ok := svc.endActiveBreakLocked(false)
 
 	if !ok {
 		return nil

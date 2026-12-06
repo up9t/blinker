@@ -675,6 +675,53 @@ func TestBreakpointServicePostponeValidatesTheDelay(t *testing.T) {
 	}
 }
 
+func TestBreakpointServiceFinishCarriesTheChosenSound(t *testing.T) {
+	repo := newFakeBreakpointRepository()
+	svc := newTestBreakpointService(repo)
+	events := startTestBreakpointService(t, svc)
+
+	bp := newTestBreakpoint("Break", 1, 1)
+	bp.Audio = "solemn"
+
+	if _, err := svc.Add(context.Background(), bp); err != nil {
+		t.Fatal(err)
+	}
+
+	waitBreakpointEvent(t, events, BreakpointEventStartBreak)
+	ev := waitBreakpointEvent(t, events, BreakpointEventFinishBreak)
+
+	if ev.audio != "solemn" {
+		t.Fatalf("expected the finish event to carry the sound, got %q", ev.audio)
+	}
+}
+
+func TestBreakpointServicePostponedBreakFinishesSilently(t *testing.T) {
+	repo := newFakeBreakpointRepository()
+	svc := newTestBreakpointService(repo)
+	events := startTestBreakpointService(t, svc)
+
+	// 1s interval (1ms), 60s break (60ms)
+	bp := newTestBreakpoint("Break", 1, 60)
+	bp.Audio = "solemn"
+
+	if _, err := svc.Add(context.Background(), bp); err != nil {
+		t.Fatal(err)
+	}
+
+	waitBreakpointEvent(t, events, BreakpointEventStartBreak)
+
+	if err := svc.Postpone(30_000); err != nil {
+		t.Fatal(err)
+	}
+
+	ev := waitBreakpointEvent(t, events, BreakpointEventFinishBreak)
+
+	// the user cut the break short, so no sound plays for it
+	if ev.audio != "" {
+		t.Fatalf("expected no sound for a postponed break, got %q", ev.audio)
+	}
+}
+
 func TestBreakpointServiceResetNextBreak(t *testing.T) {
 	ctx := context.Background()
 	repo := newFakeBreakpointRepository()

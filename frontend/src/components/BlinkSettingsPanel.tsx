@@ -19,6 +19,7 @@ export function BlinkSettingsPanel(props: BlinkSettingsPanelProps) {
   const closeId = useId();
   const openId = useId();
   const timeoutId = useId();
+  const reminderId = useId();
 
   const onNumberChange =
     (key: "eyeCloseThreshold" | "eyeOpenThreshold") => (e: ChangeEvent<HTMLInputElement>) => {
@@ -37,46 +38,61 @@ export function BlinkSettingsPanel(props: BlinkSettingsPanelProps) {
       <summary>Blink settings</summary>
 
       <p>
-        <label htmlFor={closeId}>Eyes closed when the score is at least: </label>
+        <label htmlFor={reminderId}>Blink reminder </label>
         <input
-          id={closeId}
-          type="range"
-          min={props.settings.eyeOpenThreshold + THRESHOLD_STEP}
-          max={MAX_THRESHOLD}
-          step={THRESHOLD_STEP}
-          value={props.settings.eyeCloseThreshold}
-          onChange={onNumberChange("eyeCloseThreshold")}
+          id={reminderId}
+          type="checkbox"
+          checked={props.settings.blinkReminderEnabled}
+          onChange={(e) =>
+            props.onChange({ ...props.settings, blinkReminderEnabled: e.target.checked })
+          }
         />
-        <output>{props.settings.eyeCloseThreshold.toFixed(2)}</output>
       </p>
 
-      <p>
-        <label htmlFor={openId}>Eyes open when the score is at most: </label>
-        <input
-          id={openId}
-          type="range"
-          min={MIN_THRESHOLD}
-          max={props.settings.eyeCloseThreshold - THRESHOLD_STEP}
-          step={THRESHOLD_STEP}
-          value={props.settings.eyeOpenThreshold}
-          onChange={onNumberChange("eyeOpenThreshold")}
-        />
-        <output>{props.settings.eyeOpenThreshold.toFixed(2)}</output>
-      </p>
+      {/* only the reminder uses the thresholds and the timeout, so they do nothing while it's off */}
+      <fieldset disabled={!props.settings.blinkReminderEnabled}>
+        <p>
+          <label htmlFor={closeId}>Eyes closed when the score is at least: </label>
+          <input
+            id={closeId}
+            type="range"
+            min={props.settings.eyeOpenThreshold + THRESHOLD_STEP}
+            max={MAX_THRESHOLD}
+            step={THRESHOLD_STEP}
+            value={props.settings.eyeCloseThreshold}
+            onChange={onNumberChange("eyeCloseThreshold")}
+          />
+          <output>{props.settings.eyeCloseThreshold.toFixed(2)}</output>
+        </p>
 
-      <p>
-        <label htmlFor={timeoutId}>Remind me when I haven't blinked for: </label>
-        <input
-          id={timeoutId}
-          type="range"
-          min={MIN_TIMEOUT_SECONDS}
-          max={MAX_TIMEOUT_SECONDS}
-          step={TIMEOUT_STEP_SECONDS}
-          value={props.settings.blinkTimeoutMs / 1000}
-          onChange={onTimeoutChange}
-        />
-        <output>{(props.settings.blinkTimeoutMs / 1000).toFixed(1)}s</output>
-      </p>
+        <p>
+          <label htmlFor={openId}>Eyes open when the score is at most: </label>
+          <input
+            id={openId}
+            type="range"
+            min={MIN_THRESHOLD}
+            max={props.settings.eyeCloseThreshold - THRESHOLD_STEP}
+            step={THRESHOLD_STEP}
+            value={props.settings.eyeOpenThreshold}
+            onChange={onNumberChange("eyeOpenThreshold")}
+          />
+          <output>{props.settings.eyeOpenThreshold.toFixed(2)}</output>
+        </p>
+
+        <p>
+          <label htmlFor={timeoutId}>Remind me when I haven't blinked for: </label>
+          <input
+            id={timeoutId}
+            type="range"
+            min={MIN_TIMEOUT_SECONDS}
+            max={MAX_TIMEOUT_SECONDS}
+            step={TIMEOUT_STEP_SECONDS}
+            value={props.settings.blinkTimeoutMs / 1000}
+            onChange={onTimeoutChange}
+          />
+          <output>{(props.settings.blinkTimeoutMs / 1000).toFixed(1)}s</output>
+        </p>
+      </fieldset>
 
       <button onClick={props.onReset}>Reset to defaults</button>
     </details>

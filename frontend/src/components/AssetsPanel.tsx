@@ -38,7 +38,7 @@ export function AssetsPanel() {
               {assets
                 .filter((asset) => asset.type === type)
                 .map((asset) => (
-                  <li key={asset.name}>{asset.name}</li>
+                  <li key={asset.fileName}>{asset.displayName}</li>
                 ))}
             </ul>
           </section>

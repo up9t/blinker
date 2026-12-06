@@ -25,13 +25,17 @@ type BlinkSettings struct {
 	EyeCloseThreshold float64 `json:"eyeCloseThreshold"`
 	EyeOpenThreshold  float64 `json:"eyeOpenThreshold"`
 	BlinkTimeoutMs    int     `json:"blinkTimeoutMs"`
+	// off turns the blink reminder overlay off, the thresholds and timeout then do nothing.
+	// Blinks are still counted and screen time still runs.
+	BlinkReminderEnabled bool `json:"blinkReminderEnabled"`
 }
 
 func DefaultBlinkSettings() BlinkSettings {
 	return BlinkSettings{
-		EyeCloseThreshold: blinkSettingsDefaultCloseThreshold,
-		EyeOpenThreshold:  blinkSettingsDefaultOpenThreshold,
-		BlinkTimeoutMs:    blinkSettingsDefaultTimeoutMs,
+		EyeCloseThreshold:    blinkSettingsDefaultCloseThreshold,
+		EyeOpenThreshold:     blinkSettingsDefaultOpenThreshold,
+		BlinkTimeoutMs:       blinkSettingsDefaultTimeoutMs,
+		BlinkReminderEnabled: true,
 	}
 }
 

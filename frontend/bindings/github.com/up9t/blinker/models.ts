@@ -6,9 +6,14 @@
  */
 export interface Asset {
     /**
-     * the file name without its extension, unique inside its type
+     * what the user sees in the dropdowns
      */
-    "name": string;
+    "displayName": string;
+
+    /**
+     * the file name with its extension, what a breakpoint stores and the player opens
+     */
+    "fileName": string;
     "type": AssetType;
 }
 
@@ -37,6 +42,12 @@ export interface BlinkSettings {
     "eyeCloseThreshold": number;
     "eyeOpenThreshold": number;
     "blinkTimeoutMs": number;
+
+    /**
+     * off turns the blink reminder overlay off, the thresholds and timeout then do nothing.
+     * Blinks are still counted and screen time still runs.
+     */
+    "blinkReminderEnabled": boolean;
 }
 
 /**
@@ -65,7 +76,7 @@ export interface Breakpoint {
     "durationUnit": DurationUnitType;
 
     /**
-     * asset names from the assets manager, empty means the user picked none
+     * asset file names from the assets manager, empty means the user picked none
      */
     "audio": string;
     "layout": string;

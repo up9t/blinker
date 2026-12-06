@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -91,7 +92,7 @@ func (repo *fakeCameraRepository) totals() (millis int64, blinks int64) {
 
 // short tick, explicit flushing only, blink reminder effectively disabled
 func newTestCameraService(repo CameraRepository) *CameraService {
-	svc := NewCameraService(repo, func() time.Duration { return time.Hour })
+	svc := NewCameraService(repo, func() time.Duration { return time.Hour }, func() bool { return true })
 	svc.tick = 10 * time.Millisecond
 	svc.flush = time.Hour
 
@@ -284,7 +285,7 @@ func TestCameraServiceFailedFlushKeepsBuffer(t *testing.T) {
 func TestCameraServiceBlinkReminder(t *testing.T) {
 	ctx := context.Background()
 	repo := newFakeCameraRepository()
-	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond })
+	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond }, func() bool { return true })
 	svc.tick = time.Hour
 	svc.flush = time.Hour
 
@@ -318,7 +319,7 @@ func TestCameraServiceBlinkReminder(t *testing.T) {
 
 func TestCameraServiceNoReminderWhenAbsent(t *testing.T) {
 	repo := newFakeCameraRepository()
-	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond })
+	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond }, func() bool { return true })
 	svc.tick = time.Hour
 	svc.flush = time.Hour
 
@@ -335,7 +336,7 @@ func TestCameraServiceNoReminderWhenAbsent(t *testing.T) {
 func TestCameraServiceReadsTimeoutOnEveryReset(t *testing.T) {
 	repo := newFakeCameraRepository()
 	timeout := time.Hour
-	svc := NewCameraService(repo, func() time.Duration { return timeout })
+	svc := NewCameraService(repo, func() time.Duration { return timeout }, func() bool { return true })
 	svc.tick = time.Hour
 	svc.flush = time.Hour
 
@@ -370,6 +371,85 @@ func TestCameraServiceReadsTimeoutOnEveryReset(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("the timer kept the old timeout")
+	}
+}
+
+func TestCameraServiceNoBlinkReminderWhenDisabled(t *testing.T) {
+	repo := newFakeCameraRepository()
+	var enabled atomic.Bool
+	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond }, enabled.Load)
+	svc.tick = time.Hour
+	svc.flush = time.Hour
+
+	events := svc.Start()
+	defer svc.Stop()
+
+	svc.FaceDetected()
+
+	select {
+	case ev := <-events:
+		t.Fatalf("expected no reminder while it is disabled, got %d", ev.typ)
+	case <-time.After(100 * time.Millisecond):
+	}
+
+	// enabling applies on the next heartbeat, before the user blinks again
+	enabled.Store(true)
+	svc.FaceDetected()
+
+	select {
+	case ev := <-events:
+		if ev.typ != CameraEventBlinkReminder {
+			t.Fatalf("expected a blink reminder, got %d", ev.typ)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("the reminder did not come back after enabling it")
+	}
+}
+
+func TestCameraServiceDropsAnArmedReminderWhenDisabled(t *testing.T) {
+	repo := newFakeCameraRepository()
+	var enabled atomic.Bool
+	enabled.Store(true)
+	svc := NewCameraService(repo, func() time.Duration { return 200 * time.Millisecond }, enabled.Load)
+	svc.tick = time.Hour
+	svc.flush = time.Hour
+
+	events := svc.Start()
+	defer svc.Stop()
+
+	svc.FaceDetected()
+	// no heartbeat after this, so only the timer's own check can stop the reminder
+	enabled.Store(false)
+
+	select {
+	case ev := <-events:
+		t.Fatalf("expected the reminder to be dropped, got %d", ev.typ)
+	case <-time.After(500 * time.Millisecond):
+	}
+}
+
+func TestCameraServiceCountsBlinksWithReminderDisabled(t *testing.T) {
+	ctx := context.Background()
+	repo := newFakeCameraRepository()
+	svc := NewCameraService(repo, func() time.Duration { return time.Hour }, func() bool { return false })
+	svc.tick = time.Hour
+	svc.flush = time.Hour
+
+	svc.Start()
+	defer svc.Stop()
+
+	svc.FaceDetected()
+	svc.Blink()
+
+	today, err := svc.TodayStatistics(ctx)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// only the overlay is off, screen time and blink counting keep running
+	if today.Blinks != 1 {
+		t.Fatalf("expected the blink to be counted, got %d", today.Blinks)
 	}
 }
 
@@ -434,7 +514,7 @@ func TestCameraServiceStopsCountingWhenTheHeartbeatStops(t *testing.T) {
 
 func TestCameraServiceNoReminderAfterThePageGoesAway(t *testing.T) {
 	repo := newFakeCameraRepository()
-	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond })
+	svc := NewCameraService(repo, func() time.Duration { return 20 * time.Millisecond }, func() bool { return true })
 	svc.tick = time.Hour
 	svc.flush = time.Hour
 	svc.presenceTTL = 5 * time.Millisecond

@@ -133,10 +133,12 @@ func main() {
 		return
 	}
 
-	cameraService := NewCameraService(cameraRepo, blinkSettingsService.blinkTimeout)
+	cameraService := NewCameraService(cameraRepo, blinkSettingsService.blinkTimeout, blinkSettingsService.blinkReminderEnabled)
 	cameraEvent := cameraService.Start()
 
 	defer cameraService.Stop()
+
+	audioService := NewAudioService(builtinAssets)
 
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.
@@ -306,6 +308,11 @@ func main() {
 					if overlayMode == overlayModeBreak {
 						overlayMode = overlayModeNone
 						overlayWindow.Hide()
+					}
+
+					// empty when the breakpoint picked no sound or the user postponed the break
+					if err := audioService.Play(ev.audio); err != nil {
+						logger.Error("failed to play the break sound", "name", ev.audio, "err", err)
 					}
 				}
 			case ev := <-cameraEvent:

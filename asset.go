@@ -12,7 +12,9 @@ const (
 
 // json tags are what the binding generator uses for the frontend field names
 type Asset struct {
-	// the file name without its extension, unique inside its type
-	Name string    `json:"name"`
-	Type AssetType `json:"type"`
+	// what the user sees in the dropdowns
+	DisplayName string `json:"displayName"`
+	// the file name with its extension, what a breakpoint stores and the player opens
+	FileName string    `json:"fileName"`
+	Type     AssetType `json:"type"`
 }

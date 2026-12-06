@@ -4,7 +4,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
-	"path/filepath"
+	"path"
 	"strings"
 )
 
@@ -38,8 +38,8 @@ func (svc *AssetsService) ListLayouts() ([]Asset, error) {
 }
 
 // list reads one folder, one level deep: a nested folder is not an asset.
-// shortcut: the name is the file name because there is no manifest yet, read displayName
-// from the asset's package.json once importing assets is supported.
+// shortcut: the display name is the file name without its extension because there is no
+// manifest yet, read displayName from the asset's package.json once importing assets is supported.
 func (svc *AssetsService) list(dir string, typ AssetType) ([]Asset, error) {
 	entries, err := fs.ReadDir(svc.fsys, dir)
 
@@ -55,14 +55,15 @@ func (svc *AssetsService) list(dir string, typ AssetType) ([]Asset, error) {
 			continue
 		}
 
-		name := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		fileName := entry.Name()
+		displayName := strings.TrimSuffix(fileName, path.Ext(fileName))
 
 		// a dot file like .gitkeep has no name left
-		if name == "" {
+		if displayName == "" {
 			continue
 		}
 
-		assets = append(assets, Asset{Name: name, Type: typ})
+		assets = append(assets, Asset{DisplayName: displayName, FileName: fileName, Type: typ})
 	}
 
 	return assets, nil

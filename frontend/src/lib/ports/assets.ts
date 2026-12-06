@@ -8,8 +8,10 @@ export type AssetType = (typeof AssetType)[keyof typeof AssetType];
 
 // mirrors Asset in asset.go
 export interface IAsset {
-  // the file name without its extension, unique inside its type
-  name: string;
+  // what the user sees in the dropdowns
+  displayName: string;
+  // the file name with its extension, what a breakpoint stores and the player opens
+  fileName: string;
   type: AssetType;
 }
 
