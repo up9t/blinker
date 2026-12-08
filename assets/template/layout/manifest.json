@@ -1,0 +1,11 @@
+{
+  "name": "my-layout-assets",
+  "displayName": "My Layout Asset",
+  "version": "1.0.0",
+  "kind": "audio",
+  "description": "short description",
+  "keywords": [
+    "cool"
+  ],
+  "icon": "icon.png"
+}
