@@ -54,11 +54,11 @@
   - [x] Add/include builtin assets (audio/layout) from `assets/` directory embedded in the Go binary using go:embed.
   - [x] AssetsService on the backend, and Frontend can retrieve data from the backend, method such as list audio, list layout, etc from the go:embed variable, with data includes asset name, asset type (audio/layout).
   - [ ] Allow user upload/import custom assets such as audio for custom notif sound, html layout for breakpoints ui. 
-  - [ ] Assets Type: Audio/Overlay.
+  - [ ] Assets Type: Audio/Layout.
   - [ ] Import by Drag & drop.
-  - [ ] If the user drop audio files only (mp3, ogg, flac, opus), automatically create a new assets (a directory with a package.json, maybe need to create template/package.json file first) with type audio. If they drop audio files with html files, make it assets type overlay.
-  - [ ] (Later) Import by Install asset through a registry.
+  - [ ] If the user drop audio files only (mp3, ogg, flac, opus), automatically create a new assets with type audio using the template/audio. If they drop audio files alongside with html file, make it assets type overlay using template/layout.
   - [ ] Uploaded content should be copied somewhere in a directory such as appdir/assets/.
+  - [ ] (Later) Import by Install asset through a registry.
   - [ ] Button to open assets dir in file manager. Frontend -> Backend. Does wails have this capability? I need to know it first.
   - [ ] Asset manifest defined in package.json. And "displayName" would be the data user see in the dropdown option in the breakpoints page.
   - [ ] Scan assets only 1-level directly inside the asset directory.
@@ -89,3 +89,4 @@
 
 - [ ] UI (developer job, DO NOT INTERFERE!)
   - Design a beautiful/playful UI (lowest priority right now, consider using Shadcn components).
+  - Migrate from Astro to React for better client side routing.
